@@ -1,14 +1,14 @@
 <?php
 
-namespace CptTreeds\\SeatIndy\\Http\\Controllers;
+namespace CptTreeds\SeatIndy\Http\Controllers;
 
-use CptTreeds\\SeatIndy\\Services\\IndustryCalculator;
-use CptTreeds\\SeatIndy\\Services\\IndustryCostService;
-use CptTreeds\\SeatIndy\\Services\\MarketPriceService;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Routing\\Controller;
-use Illuminate\\Support\\Facades\\DB;
+use CptTreeds\SeatIndy\Services\IndustryCalculator;
+use CptTreeds\SeatIndy\Services\IndustryCostService;
+use CptTreeds\SeatIndy\Services\MarketPriceService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 
 class IndustryController extends Controller
 {
