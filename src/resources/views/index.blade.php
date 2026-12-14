@@ -33,14 +33,45 @@
                     <input type="number" id="indy-me" class="form-control" min="0" max="10" value="10">
                 </div>
                 <div class="col-md-3 form-group">
-                    <label for="indy-fee">Additional job fee (ISK)</label>
-                    <input type="number" id="indy-fee" class="form-control" min="0" step="any" value="0">
+                    <label for="indy-system">Manufacturing solar system ID</label>
+                    <input type="number" id="indy-system" class="form-control" min="1" value="30000142">
+                    <small class="text-muted">Jita = 30000142</small>
                 </div>
                 <div class="col-md-6 form-group d-flex align-items-end">
                     <button class="btn btn-primary" id="indy-calculate" @if (!$hasData) disabled @endif>Calculate materials</button>
                 </div>
             </div>
-            <small class="text-muted">ME is applied to manufacturing material requirements. Enter sell prices to estimate revenue and profit.</small>
+            <div class="row mt-2">
+                <div class="col-md-3 form-group">
+                    <label for="indy-structure-me">Structure ME bonus (%)</label>
+                    <input type="number" id="indy-structure-me" class="form-control" min="0" max="20" step="0.1" value="1">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="indy-rig-me">Manufacturing rig ME bonus (%)</label>
+                    <input type="number" id="indy-rig-me" class="form-control" min="0" max="10" step="0.1" value="0">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="indy-job-bonus">Structure job-cost reduction (%)</label>
+                    <input type="number" id="indy-job-bonus" class="form-control" min="0" max="100" step="0.1" value="1">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="indy-facility-tax">Facility tax (%)</label>
+                    <input type="number" id="indy-facility-tax" class="form-control" min="0" max="100" step="0.1" value="0">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 form-group">
+                    <label for="indy-scc">SCC surcharge (%)</label>
+                    <input type="number" id="indy-scc" class="form-control" min="0" max="100" step="0.1" value="4">
+                </div>
+                <div class="col-md-9 form-group d-flex align-items-end">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="indy-build-components" checked>
+                        <label class="custom-control-label" for="indy-build-components">Build intermediate components recursively instead of buying them</label>
+                    </div>
+                </div>
+            </div>
+            <small class="text-muted">Jita IV - Moon 4 prices are used for materials and sale estimates. EIV uses CCP adjusted prices. System cost index is fetched from ESI. Enter structure bonuses and tax from your actual facility.</small>
         </div>
     </div>
 
@@ -65,6 +96,19 @@
                 <button class="btn btn-default" id="indy-copy">Copy shopping list</button>
                 <button class="btn btn-default" id="indy-csv">Download CSV</button>
                 <span class="text-muted ml-2" id="indy-price-note">Price estimates use ESI global average/adjusted prices.</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Manufacturing job cost breakdown</h3></div>
+            <div class="card-body">
+                <p id="indy-cost-summary" class="text-muted"></p>
+                <div class="table-responsive">
+                    <table class="table table-sm" id="indy-production">
+                        <thead><tr><th>Blueprint</th><th>Product</th><th>Runs</th><th>Output</th><th>Job</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -169,7 +213,13 @@ $(function () {
         }
         const payload = {
             me: Number($('#indy-me').val()),
-            job_fee: Number($('#indy-fee').val() || 0),
+            solar_system_id: Number($('#indy-system').val()),
+            structure_me: Number($('#indy-structure-me').val() || 0),
+            rig_me: Number($('#indy-rig-me').val() || 0),
+            structure_job_bonus: Number($('#indy-job-bonus').val() || 0),
+            facility_tax: Number($('#indy-facility-tax').val() || 0) / 100,
+            scc_surcharge: Number($('#indy-scc').val() || 4) / 100,
+            build_components: $('#indy-build-components').is(':checked'),
             items: selected.map(item => ({
                 blueprint_type_id: item.blueprint_type_id,
                 product_type_id: item.product_type_id,
@@ -222,7 +272,20 @@ $(function () {
             productBody.append(row);
         });
 
-        $('#indy-price-note').text('Price source: ' + data.price_source + '. Prices are estimates; regional buy/sell orders and facility costs may differ.');
+        const productionBody = $('#indy-production tbody').empty();
+        (data.production || []).forEach(function (job) {
+            const row = $('<tr>');
+            [job.blueprint_name, job.product_name, number(job.runs), number(job.output_quantity), job.root ? 'Final product' : 'Intermediate'].forEach(value => row.append($('<td>').text(value)));
+            productionBody.append(row);
+        });
+        $('#indy-cost-summary').text(
+            'Estimated item value: ' + isk(data.estimated_item_value) +
+            ' | System cost index: ' + (Number(data.system_cost_index) * 100).toFixed(2) + '%' +
+            ' | Job installation costs: ' + isk(data.job_fee) +
+            ' | Facility tax: ' + (Number(data.facility_tax) * 100).toFixed(2) + '%' +
+            ' | SCC: ' + (Number(data.scc_surcharge) * 100).toFixed(2) + '%'
+        );
+        $('#indy-price-note').text('Price source: ' + data.price_source + '. Jita orders are cached briefly; job costs use ESI system index and your entered facility settings.');
     }
 
     $('#indy-materials').on('input', '.indy-stock', function () {
