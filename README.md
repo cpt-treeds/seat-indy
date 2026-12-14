@@ -48,10 +48,11 @@ Run migrations and import the game data from the SeAT application container:
 
 ```bash
 php artisan migrate
+php artisan db:seed --class="Seat\\Services\\Database\\Seeders\\PluginDatabaseSeeder"
 php artisan seatindy:sync-sde
 ```
 
-The importer downloads CCP's current SDE HTTP JSONL tables for item types and blueprints, then stores the published item names and manufacturing/reaction recipes in the SeAT database. It is also registered in Laravel's scheduler to refresh daily at 03:20 server time.
+The importer downloads CCP's current SDE HTTP JSONL tables for item types and blueprints, then stores the published item names and manufacturing/reaction recipes in the SeAT database. The daily 03:20 SDE refresh is registered through SeAT's native schedule seeder (not a hard-coded Laravel schedule closure). After installing or upgrading the plugin, run the SeAT plugin schedule seeder shown above so the task is added to SeAT's managed scheduler. It can then be viewed and managed alongside other scheduled SeAT tasks.
 
 Jita market prices use the best buy and sell orders at Jita IV - Moon 4 in The Forge (region 10000002, station 60003760); order-book data is cached for five minutes. CCP adjusted prices are used for EIV, and the manufacturing system cost index is loaded from ESI and cached for 30 minutes.
 
