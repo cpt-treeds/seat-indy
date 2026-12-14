@@ -1,9 +1,9 @@
 <?php
 
-namespace CptTreeds\\SeatIndy\\Services;
+namespace CptTreeds\SeatIndy\Services;
 
-use GuzzleHttp\\Client;
-use Illuminate\\Support\\Facades\\DB;
+use GuzzleHttp\Client;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 
