@@ -1,9 +1,9 @@
 <?php
 
-namespace CptTreeds\\SeatIndy\\Services;
+namespace CptTreeds\SeatIndy\Services;
 
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class IndustryCalculator
 {
