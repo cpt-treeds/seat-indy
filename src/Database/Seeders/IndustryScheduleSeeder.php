@@ -1,14 +1,11 @@
 <?php
 
-namespace CptTreeds\\SeatIndy\\Database\\Seeders;
+namespace CptTreeds\SeatIndy\Database\Seeders;
 
-use Seat\\Services\\Seeding\\AbstractScheduleSeeder;
+use Seat\Services\Seeding\AbstractScheduleSeeder;
 
 class IndustryScheduleSeeder extends AbstractScheduleSeeder
 {
-    /**
-     * Register the recurring tasks owned by this plugin in SeAT's scheduler.
-     */
     public function getSchedules(): array
     {
         return [
