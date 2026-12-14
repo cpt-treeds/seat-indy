@@ -100,6 +100,7 @@ class IndustryController extends Controller
                 ->all();
             foreach ($blueprintIds as $blueprintId) {
                 $ids[] = (int) $blueprintId;
+                $queue[] = (int) $blueprintId;
             }
         }
 
