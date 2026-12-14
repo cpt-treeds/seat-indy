@@ -45,7 +45,7 @@ php artisan migrate
 php artisan seatindy:sync-sde
 ```
 
-The importer downloads CCP's current SDE HTTP JSONL tables for item types and blueprints, then stores the published item names and manufacturing/reaction recipes in the SeAT database. Re-run the command after CCP publishes a new SDE release.
+The importer downloads CCP's current SDE HTTP JSONL tables for item types and blueprints, then stores the published item names and manufacturing/reaction recipes in the SeAT database. It is also registered in Laravel's scheduler to refresh daily at 03:20 server time.
 
 The ESI market price endpoint is cached for 30 minutes. Its adjusted/average prices are global indicative values, not Jita/Amarr regional order-book prices. The job fee is currently a manual input; facility tax, system cost index, structure bonuses, taxes and invention probability are not yet modeled.
 
