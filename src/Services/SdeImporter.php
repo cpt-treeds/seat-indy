@@ -40,7 +40,10 @@ class SdeImporter
 
                 $this->readJsonLines($typesFile, function (array $row) use (&$counts): void {
                     $id = (int) ($row['typeID'] ?? 0);
-                    $name = $row['name']['en'] ?? $row['name'] ?? null;
+                    $nameValue = $row['name'] ?? null;
+                    $name = is_array($nameValue)
+                        ? ($nameValue['en'] ?? reset($nameValue))
+                        : $nameValue;
 
                     if ($id < 1 || ! is_string($name) || $name === '') {
                         return;
