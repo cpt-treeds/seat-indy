@@ -1,11 +1,11 @@
 <?php
 
-namespace CptTreeds\\SeatIndy;
+namespace CptTreeds\SeatIndy;
 
-use Illuminate\\Routing\\Router;
-use Seat\\Services\\AbstractSeatPlugin;
-use CptTreeds\\SeatIndy\\Console\\Commands\\SyncSde;
-use CptTreeds\\SeatIndy\\Database\\Seeders\\IndustryScheduleSeeder;
+use Illuminate\Routing\Router;
+use Seat\Services\AbstractSeatPlugin;
+use CptTreeds\SeatIndy\Console\Commands\SyncSde;
+use CptTreeds\SeatIndy\Database\Seeders\IndustryScheduleSeeder;
 
 class IndyServiceProvider extends AbstractSeatPlugin
 {
