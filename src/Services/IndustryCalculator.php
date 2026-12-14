@@ -196,8 +196,13 @@ class IndustryCalculator
 
         $this->estimatedItemValue += $jobEiv;
         $grossIndexCost = $jobEiv * $this->systemIndex * (1 - $this->structureJobBonus / 100);
-        $taxes = $jobEiv * ($this->facilityTax + $this->sccSurcharge + $this->alphaTax);
-        $this->jobFee += floor($grossIndexCost) + floor($taxes);
+        $facilityFee = $jobEiv * $this->facilityTax;
+        $sccFee = $jobEiv * $this->sccSurcharge;
+        $alphaFee = $jobEiv * $this->alphaTax;
+        $this->jobFee += floor($grossIndexCost)
+            + floor($facilityFee)
+            + floor($sccFee)
+            + floor($alphaFee);
     }
 
     private function productRecipe(int $blueprintId, int $productId): object
