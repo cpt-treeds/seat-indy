@@ -14,7 +14,7 @@ class IndyServiceProvider extends AbstractSeatPlugin
         $this->registerPermissions(__DIR__ . '/Config/Permissions/global.php', 'global');
     }
 
-    public function boot(Router $router): void
+    public function boot(Router $router, Schedule $schedule): void
     {
         $this->loadRoutesFrom(__DIR__ . '/Http/routes.php');
         $this->loadViewsFrom(__DIR__ . '/resources/views', 'seatindy');
@@ -22,6 +22,7 @@ class IndyServiceProvider extends AbstractSeatPlugin
         $this->loadMigrationsFrom(__DIR__ . '/database/migrations');
 
         $this->commands([SyncSde::class]);
+        $schedule->command('seatindy:sync-sde')->dailyAt('03:20')->withoutOverlapping();
     }
 
     public function getName(): string
