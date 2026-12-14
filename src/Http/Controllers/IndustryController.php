@@ -57,6 +57,7 @@ class IndustryController extends Controller
             'structure_job_bonus' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'facility_tax' => ['nullable', 'numeric', 'min:0', 'max:1'],
             'scc_surcharge' => ['nullable', 'numeric', 'min:0', 'max:1'],
+            'alpha_tax' => ['nullable', 'numeric', 'min:0', 'max:1'],
             'solar_system_id' => ['required', 'integer', 'min:1'],
             'build_components' => ['nullable', 'boolean'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
@@ -116,7 +117,8 @@ class IndustryController extends Controller
             (float) ($validated['structure_job_bonus'] ?? 0),
             (float) ($validated['facility_tax'] ?? 0),
             (bool) ($validated['build_components'] ?? true),
-            (float) ($validated['scc_surcharge'] ?? 0.04)
+            (float) ($validated['scc_surcharge'] ?? 0.04),
+            (float) ($validated['alpha_tax'] ?? 0)
         );
 
         return response()->json($result);
