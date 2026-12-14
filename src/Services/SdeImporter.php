@@ -1,15 +1,16 @@
 <?php
 
-namespace CptTreeds\SeatIndy\Services;
+namespace CptTreeds\\SeatIndy\\Services;
 
-use GuzzleHttp\Client;
-use Illuminate\Support\Facades\DB;
+use GuzzleHttp\\Client;
+use Illuminate\\Support\\Facades\\DB;
 use RuntimeException;
 use Throwable;
 
 class SdeImporter
 {
     private const BASE_URL = 'https://sde.evetech.net/tranquility/latest';
+    private const BATCH_SIZE = 500;
 
     public function sync(): array
     {
@@ -23,10 +24,19 @@ class SdeImporter
         $blueprintsFile = tempnam(sys_get_temp_dir(), 'seatindy-blueprints-');
 
         if ($typesFile === false || $blueprintsFile === false) {
+            if (is_string($typesFile)) {
+                @unlink($typesFile);
+            }
+            if (is_string($blueprintsFile)) {
+                @unlink($blueprintsFile);
+            }
+
             throw new RuntimeException('Unable to allocate temporary files for the SDE import.');
         }
 
         try {
+            // Download both files before opening the database transaction. A network
+            // failure therefore never replaces a previously imported dataset.
             $client->get(self::BASE_URL . '/types.jsonl', ['sink' => $typesFile]);
             $client->get(self::BASE_URL . '/blueprints.jsonl', ['sink' => $blueprintsFile]);
 
@@ -38,7 +48,8 @@ class SdeImporter
                 DB::table('seat_indy_blueprints')->delete();
                 DB::table('seat_indy_types')->delete();
 
-                $this->readJsonLines($typesFile, function (array $row) use (&$counts): void {
+                $typeBuffer = [];
+                $this->readJsonLines($typesFile, function (array $row) use (&$typeBuffer, &$counts): void {
                     $id = (int) ($row['typeID'] ?? 0);
                     $nameValue = $row['name'] ?? null;
                     $name = is_array($nameValue)
@@ -49,16 +60,55 @@ class SdeImporter
                         return;
                     }
 
-                    DB::table('seat_indy_types')->insertOrIgnore([
+                    $typeBuffer[] = [
                         'type_id' => $id,
                         'name' => $name,
                         'group_id' => isset($row['groupID']) ? (int) $row['groupID'] : null,
                         'published' => (bool) ($row['published'] ?? false),
-                    ]);
-                    $counts['types']++;
+                    ];
+
+                    if (count($typeBuffer) >= self::BATCH_SIZE) {
+                        DB::table('seat_indy_types')->insertOrIgnore($typeBuffer);
+                        $counts['types'] += count($typeBuffer);
+                        $typeBuffer = [];
+                    }
                 });
 
-                $this->readJsonLines($blueprintsFile, function (array $row) use (&$counts): void {
+                if ($typeBuffer !== []) {
+                    DB::table('seat_indy_types')->insertOrIgnore($typeBuffer);
+                    $counts['types'] += count($typeBuffer);
+                }
+
+                $blueprintBuffer = [];
+                $materialBuffer = [];
+                $productBuffer = [];
+
+                $flushRecipes = function () use (&$blueprintBuffer, &$materialBuffer, &$productBuffer, &$counts): void {
+                    if ($blueprintBuffer !== []) {
+                        DB::table('seat_indy_blueprints')->insertOrIgnore($blueprintBuffer);
+                        $counts['blueprints'] += count($blueprintBuffer);
+                        $blueprintBuffer = [];
+                    }
+
+                    if ($materialBuffer !== []) {
+                        DB::table('seat_indy_blueprint_materials')->insert($materialBuffer);
+                        $counts['materials'] += count($materialBuffer);
+                        $materialBuffer = [];
+                    }
+
+                    if ($productBuffer !== []) {
+                        DB::table('seat_indy_blueprint_products')->insert($productBuffer);
+                        $counts['products'] += count($productBuffer);
+                        $productBuffer = [];
+                    }
+                };
+
+                $this->readJsonLines($blueprintsFile, function (array $row) use (
+                    &$blueprintBuffer,
+                    &$materialBuffer,
+                    &$productBuffer,
+                    $flushRecipes
+                ): void {
                     $blueprintId = (int) ($row['blueprintTypeID'] ?? $row['typeID'] ?? 0);
                     $activities = $row['activities'] ?? [];
 
@@ -66,7 +116,7 @@ class SdeImporter
                         return;
                     }
 
-                    $hasManufacturing = false;
+                    $hasRecipe = false;
                     foreach (['manufacturing', 'reaction'] as $activity) {
                         $definition = $activities[$activity] ?? null;
                         if (! is_array($definition)) {
@@ -80,18 +130,18 @@ class SdeImporter
                             continue;
                         }
 
-                        $hasManufacturing = true;
+                        $hasRecipe = true;
+
                         foreach ($materials as $material) {
                             $typeId = (int) ($material['typeID'] ?? 0);
                             $quantity = (int) ($material['quantity'] ?? 0);
                             if ($typeId > 0 && $quantity > 0) {
-                                DB::table('seat_indy_blueprint_materials')->insert([
+                                $materialBuffer[] = [
                                     'blueprint_type_id' => $blueprintId,
                                     'activity' => $activity,
                                     'type_id' => $typeId,
                                     'quantity' => $quantity,
-                                ]);
-                                $counts['materials']++;
+                                ];
                             }
                         }
 
@@ -99,24 +149,34 @@ class SdeImporter
                             $typeId = (int) ($product['typeID'] ?? 0);
                             $quantity = (int) ($product['quantity'] ?? 0);
                             if ($typeId > 0 && $quantity > 0) {
-                                DB::table('seat_indy_blueprint_products')->insert([
+                                $productBuffer[] = [
                                     'blueprint_type_id' => $blueprintId,
                                     'activity' => $activity,
                                     'type_id' => $typeId,
                                     'quantity' => $quantity,
-                                ]);
-                                $counts['products']++;
+                                ];
                             }
+                        }
+
+                        if (
+                            count($materialBuffer) >= self::BATCH_SIZE
+                            || count($productBuffer) >= self::BATCH_SIZE
+                        ) {
+                            // A blueprint is entered once per record, outside the activity loop.
+                            $flushRecipes();
                         }
                     }
 
-                    if ($hasManufacturing) {
-                        DB::table('seat_indy_blueprints')->insertOrIgnore([
-                            'blueprint_type_id' => $blueprintId,
-                        ]);
-                        $counts['blueprints']++;
+                    if ($hasRecipe) {
+                        $blueprintBuffer[] = ['blueprint_type_id' => $blueprintId];
+                    }
+
+                    if (count($blueprintBuffer) >= self::BATCH_SIZE) {
+                        $flushRecipes();
                     }
                 });
+
+                $flushRecipes();
 
                 if ($counts['types'] === 0 || $counts['blueprints'] === 0) {
                     throw new RuntimeException('The SDE import returned no usable types or blueprint recipes; the previous database contents were preserved.');
