@@ -6,9 +6,13 @@ A SeAT 5 package for EVE Online manufacturing planning. It adds a permission-con
 
 - Blueprint/product search for published manufactured items.
 - Multiple products and run counts in one calculation.
-- Manufacturing material requirements with ME (0–10).
-- Combined material totals and stock deduction in the shopping list.
-- Indicative material costs, user-entered sales prices, job fee and profit estimate.
+- Recursive manufacturing: optionally expand intermediate components into their own blueprint jobs and raw materials.
+- Manufacturing material requirements with blueprint ME plus manually configured structure and rig ME bonuses.
+- Combined raw-material totals and stock deduction in the shopping list.
+- Jita IV - Moon 4 best buy/sell order prices, cached for five minutes.
+- CCP adjusted-price Estimated Item Value (EIV) and live ESI manufacturing system cost index.
+- Manufacturing job installation estimates including structure job-cost reduction, facility tax, SCC surcharge and optional Alpha clone tax.
+- Production chain breakdown, sales revenue, total cost and estimated profit.
 - CSV export and clipboard shopping list.
 - A manual SDE import command: `php artisan seatindy:sync-sde`.
 
@@ -20,15 +24,15 @@ A SeAT 5 package for EVE Online manufacturing planning. It adds a permission-con
 
 ## Install in SeAT Docker
 
-The standard SeAT Docker `SEAT_PLUGINS` mechanism installs Composer packages. The package must first be published/tagged on Packagist for the normal Docker flow to resolve it.
+The standard SeAT Docker `SEAT_PLUGINS` mechanism installs Composer packages. The package must first be registered on Packagist and have a tagged release for the normal Docker flow to resolve it. The SeAT Docker entrypoint installs names listed in `SEAT_PLUGINS` using Composer.
 
-After Packagist publication, add this to `/opt/seat-docker/.env`:
+After registering the GitHub repository on Packagist and publishing a version tag, add this to `/opt/seat-docker/.env`:
 
 ```dotenv
 SEAT_PLUGINS=cpt-treeds/seat-indy
 ```
 
-Preserve any other package names already in your `SEAT_PLUGINS` value, separated by commas. Recreate the SeAT 5 stack using the compose files you normally run, for example:
+Preserve any other package names already in your `SEAT_PLUGINS` value, separated by commas. For a pinned release, use `SEAT_PLUGINS=cpt-treeds/seat-indy:^0.1` (or the exact Packagist version). Recreate the SeAT 5 stack using the compose files you normally run, for example:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.mariadb.yml -f docker-compose.traefik.yml up -d
@@ -47,7 +51,11 @@ php artisan seatindy:sync-sde
 
 The importer downloads CCP's current SDE HTTP JSONL tables for item types and blueprints, then stores the published item names and manufacturing/reaction recipes in the SeAT database. It is also registered in Laravel's scheduler to refresh daily at 03:20 server time.
 
-The ESI market price endpoint is cached for 30 minutes. Its adjusted/average prices are global indicative values, not Jita/Amarr regional order-book prices. The job fee is currently a manual input; facility tax, system cost index, structure bonuses, taxes and invention probability are not yet modeled.
+Jita market prices use the best buy and sell orders at Jita IV - Moon 4 in The Forge (region 10000002, station 60003760); order-book data is cached for five minutes. CCP adjusted prices are used for EIV, and the manufacturing system cost index is loaded from ESI and cached for 30 minutes.
+
+The cost estimate follows the EVE industry quote model: EIV multiplied by the system cost index after the entered structure job-cost reduction, plus facility tax, the 4% SCC surcharge and optional Alpha clone tax. NPC stations have a 0.25% facility tax; player structures use the rate configured by their owner. Enter the real facility values from your structure's Industry Service settings. The default solar system ID is Jita (30000142).
+
+Structure ME and rig ME bonuses are manual inputs because bonuses vary by structure type, rig family, rig tier and system security. The same ME and structure inputs are applied to every blueprint in a recursive chain; this first implementation does not read a character's individual blueprint ME/TE or automatically infer fitted rigs. TE/time calculations, invention probability, market transaction taxes and hauling costs are not yet modeled. ESI market orders are best visible order prices, not a guarantee of executable volume for a large shopping list.
 
 ## Permissions
 
