@@ -44,7 +44,7 @@
             <div class="row mt-2">
                 <div class="col-md-3 form-group">
                     <label for="indy-structure-me">Structure ME bonus (%)</label>
-                    <input type="number" id="indy-structure-me" class="form-control" min="0" max="20" step="0.1" value="1">
+                    <input type="number" id="indy-structure-me" class="form-control" min="0" max="20" step="0.1" value="0">
                 </div>
                 <div class="col-md-3 form-group">
                     <label for="indy-rig-me">Manufacturing rig ME bonus (%)</label>
@@ -52,11 +52,11 @@
                 </div>
                 <div class="col-md-3 form-group">
                     <label for="indy-job-bonus">Structure job-cost reduction (%)</label>
-                    <input type="number" id="indy-job-bonus" class="form-control" min="0" max="100" step="0.1" value="1">
+                    <input type="number" id="indy-job-bonus" class="form-control" min="0" max="100" step="0.1" value="0">
                 </div>
                 <div class="col-md-3 form-group">
                     <label for="indy-facility-tax">Facility tax (%)</label>
-                    <input type="number" id="indy-facility-tax" class="form-control" min="0" max="100" step="0.1" value="0">
+                    <input type="number" id="indy-facility-tax" class="form-control" min="0" max="100" step="0.1" value="0.25">
                 </div>
             </div>
             <div class="row">
@@ -64,7 +64,11 @@
                     <label for="indy-scc">SCC surcharge (%)</label>
                     <input type="number" id="indy-scc" class="form-control" min="0" max="100" step="0.1" value="4">
                 </div>
-                <div class="col-md-9 form-group d-flex align-items-end">
+                <div class="col-md-3 form-group">
+                    <label for="indy-alpha-tax">Alpha clone tax (%)</label>
+                    <input type="number" id="indy-alpha-tax" class="form-control" min="0" max="100" step="0.1" value="0">
+                </div>
+                <div class="col-md-6 form-group d-flex align-items-end">
                     <div class="custom-control custom-checkbox">
                         <input type="checkbox" class="custom-control-input" id="indy-build-components" checked>
                         <label class="custom-control-label" for="indy-build-components">Build intermediate components recursively instead of buying them</label>
@@ -219,6 +223,7 @@ $(function () {
             structure_job_bonus: Number($('#indy-job-bonus').val() || 0),
             facility_tax: Number($('#indy-facility-tax').val() || 0) / 100,
             scc_surcharge: Number($('#indy-scc').val() || 4) / 100,
+            alpha_tax: Number($('#indy-alpha-tax').val() || 0) / 100,
             build_components: $('#indy-build-components').is(':checked'),
             items: selected.map(item => ({
                 blueprint_type_id: item.blueprint_type_id,
@@ -283,7 +288,8 @@ $(function () {
             ' | System cost index: ' + (Number(data.system_cost_index) * 100).toFixed(2) + '%' +
             ' | Job installation costs: ' + isk(data.job_fee) +
             ' | Facility tax: ' + (Number(data.facility_tax) * 100).toFixed(2) + '%' +
-            ' | SCC: ' + (Number(data.scc_surcharge) * 100).toFixed(2) + '%'
+            ' | SCC: ' + (Number(data.scc_surcharge) * 100).toFixed(2) + '%' +
+            ' | Alpha tax: ' + (Number(data.alpha_tax) * 100).toFixed(2) + '%'
         );
         $('#indy-price-note').text('Price source: ' + data.price_source + '. Jita orders are cached briefly; job costs use ESI system index and your entered facility settings.');
     }
