@@ -1,0 +1,25 @@
+{
+  "name": "cpt-treeds/seat-indy",
+  "description": "Industry planning and material calculator for EVE Online SEAT",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.2",
+    "illuminate/support": "^10.0|^11.0|^12.0",
+    "guzzlehttp/guzzle": "^7.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "CptTreeds\\SeatIndy\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "CptTreeds\\SeatIndy\\IndyServiceProvider"
+      ]
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
