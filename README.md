@@ -26,7 +26,9 @@ A SeAT 5 package for EVE Online manufacturing planning. It adds a permission-con
 
 The standard SeAT Docker `SEAT_PLUGINS` mechanism installs Composer packages. The package must first be registered on Packagist and have a tagged release for the normal Docker flow to resolve it. The SeAT Docker entrypoint installs names listed in `SEAT_PLUGINS` using Composer.
 
-After registering the GitHub repository on Packagist and publishing a version tag, add this to `/opt/seat-docker/.env`:
+To create a version tag, open GitHub Actions → **Publish release** → **Run workflow**, and enter a semantic version such as `0.1.0`. Then register `https://github.com/cpt-treeds/seat-indy` as a package on Packagist and enable its GitHub webhook/update integration. Packagist registration requires the repository owner's Packagist account; it cannot be completed by a repository commit.
+
+After Packagist has indexed the release, add this to `/opt/seat-docker/.env`:
 
 ```dotenv
 SEAT_PLUGINS=cpt-treeds/seat-indy
