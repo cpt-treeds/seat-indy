@@ -1,7 +1,7 @@
 <?php
 
-use CptTreeds\SeatIndy\Http\Controllers\IndustryController;
-use Illuminate\Support\Facades\Route;
+use CptTreeds\\SeatIndy\\Http\\Controllers\\IndustryController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::group([
     'middleware' => ['web', 'auth', 'locale', 'can:global.industry_planner'],
