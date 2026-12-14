@@ -2,6 +2,7 @@
 
 namespace CptTreeds\SeatIndy;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
 use Seat\Services\AbstractSeatPlugin;
 use CptTreeds\SeatIndy\Console\Commands\SyncSde;
