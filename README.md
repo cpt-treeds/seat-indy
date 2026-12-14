@@ -18,7 +18,7 @@ A SeAT 5 package for EVE Online manufacturing planning. It adds a permission-con
 
 ## Requirements
 
-- SeAT 5.x (Laravel 10) and PHP 8.2+
+- SeAT 5.x (Laravel 10) and PHP 8.1+
 - MariaDB/MySQL database
 - Outbound HTTPS from the SeAT application container to CCP SDE and ESI endpoints
 
