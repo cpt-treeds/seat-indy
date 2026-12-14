@@ -1,11 +1,11 @@
 <?php
 
-namespace CptTreeds\SeatIndy;
+namespace CptTreeds\\SeatIndy;
 
-use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Routing\Router;
-use Seat\Services\AbstractSeatPlugin;
-use CptTreeds\SeatIndy\Console\Commands\SyncSde;
+use Illuminate\\Routing\\Router;
+use Seat\\Services\\AbstractSeatPlugin;
+use CptTreeds\\SeatIndy\\Console\\Commands\\SyncSde;
+use CptTreeds\\SeatIndy\\Database\\Seeders\\IndustryScheduleSeeder;
 
 class IndyServiceProvider extends AbstractSeatPlugin
 {
@@ -13,9 +13,10 @@ class IndyServiceProvider extends AbstractSeatPlugin
     {
         $this->mergeConfigFrom(__DIR__ . '/Config/package.sidebar.php', 'package.sidebar');
         $this->registerPermissions(__DIR__ . '/Config/Permissions/global.php', 'global');
+        $this->registerDatabaseSeeders(IndustryScheduleSeeder::class);
     }
 
-    public function boot(Router $router, Schedule $schedule): void
+    public function boot(Router $router): void
     {
         $this->loadRoutesFrom(__DIR__ . '/Http/routes.php');
         $this->loadViewsFrom(__DIR__ . '/resources/views', 'seatindy');
@@ -23,7 +24,6 @@ class IndyServiceProvider extends AbstractSeatPlugin
         $this->loadMigrationsFrom(__DIR__ . '/database/migrations');
 
         $this->commands([SyncSde::class]);
-        $schedule->command('seatindy:sync-sde')->dailyAt('03:20')->withoutOverlapping();
     }
 
     public function getName(): string
