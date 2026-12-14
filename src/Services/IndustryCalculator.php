@@ -20,6 +20,7 @@ class IndustryCalculator
     private float $structureJobBonus = 0.0;
     private float $facilityTax = 0.0;
     private float $sccSurcharge = 0.04;
+    private float $alphaTax = 0.0;
 
     public function calculate(
         array $items,
@@ -31,7 +32,8 @@ class IndustryCalculator
         float $structureJobBonus,
         float $facilityTax,
         bool $buildComponents = true,
-        float $sccSurcharge = 0.04
+        float $sccSurcharge = 0.04,
+        float $alphaTax = 0.0
     ): array {
         $this->materials = [];
         $this->production = [];
@@ -46,6 +48,7 @@ class IndustryCalculator
         $this->structureJobBonus = max(0, min(100, $structureJobBonus));
         $this->facilityTax = max(0, $facilityTax);
         $this->sccSurcharge = max(0, $sccSurcharge);
+        $this->alphaTax = max(0, $alphaTax);
 
         foreach ($items as $line) {
             $this->buildJob(
@@ -110,6 +113,7 @@ class IndustryCalculator
             'structure_job_cost_bonus' => $this->structureJobBonus,
             'facility_tax' => $this->facilityTax,
             'scc_surcharge' => $this->sccSurcharge,
+            'alpha_tax' => $this->alphaTax,
             'price_source' => 'Jita IV - Moon 4 regional orders; CCP adjusted prices for EIV',
             'me' => $this->blueprintMe,
         ];
@@ -192,7 +196,7 @@ class IndustryCalculator
 
         $this->estimatedItemValue += $jobEiv;
         $grossIndexCost = $jobEiv * $this->systemIndex * (1 - $this->structureJobBonus / 100);
-        $taxes = $jobEiv * ($this->facilityTax + $this->sccSurcharge);
+        $taxes = $jobEiv * ($this->facilityTax + $this->sccSurcharge + $this->alphaTax);
         $this->jobFee += floor($grossIndexCost) + floor($taxes);
     }
 
