@@ -117,6 +117,10 @@ class SdeImporter
                         $counts['blueprints']++;
                     }
                 });
+
+                if ($counts['types'] === 0 || $counts['blueprints'] === 0) {
+                    throw new RuntimeException('The SDE import returned no usable types or blueprint recipes; the previous database contents were preserved.');
+                }
             }, 1);
 
             return $counts;
